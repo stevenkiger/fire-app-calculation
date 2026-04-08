@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIRE Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f4f0;color:#1a1a1a;padding:24px}
+.wrap{max-width:900px;margin:0 auto}
+h1{font-size:18px;font-weight:500;margin-bottom:4px;color:#1a1a1a}
+.page-sub{font-size:13px;color:#888;margin-bottom:24px}
+.section-label{font-size:11px;font-weight:500;letter-spacing:.08em;color:#999;text-transform:uppercase;margin-bottom:12px}
+.snapshot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:28px}
+.snap-card{background:#ebebeb;border-radius:8px;padding:14px 16px}
+.snap-label{font-size:12px;color:#666;margin-bottom:4px}
+.snap-val{font-size:22px;font-weight:500;color:#1a1a1a;line-height:1.1}
+.snap-sub{font-size:11px;color:#999;margin-top:3px}
+.milestones-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:28px}
+.m-card{background:#fff;border:0.5px solid #ddd;border-radius:12px;padding:14px 16px}
+.m-badge{display:inline-block;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;margin-bottom:10px}
+.badge-coast{background:#e1f5ee;color:#0f6e56}
+.badge-barista{background:#faeeda;color:#854f0b}
+.m-title{font-size:13px;color:#666;margin-bottom:8px;line-height:1.4}
+.m-achieved{font-size:26px;font-weight:500;color:#1d9e75;line-height:1.1}
+.m-year{font-size:28px;font-weight:500;line-height:1.1}
+.m-year.barista{color:#ba7517}
+.m-year.full{color:#534ab7}
+.m-meta{font-size:11px;color:#999;margin-top:4px;margin-bottom:8px}
+.m-desc{font-size:12px;color:#666;line-height:1.5}
+.fire-details{background:#fff;border:0.5px solid #ddd;border-radius:12px;padding:18px 20px;margin-bottom:28px}
+.detail-badge{display:inline-block;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;background:#eeedfe;color:#534ab7;margin-bottom:14px}
+.detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.detail-label{font-size:12px;color:#666;margin-bottom:4px}
+.detail-val{font-size:26px;font-weight:500;color:#1a1a1a}
+.detail-sub{font-size:11px;color:#999;margin-top:3px}
+.controls-section{background:#fff;border:0.5px solid #ddd;border-radius:12px;padding:18px 20px;margin-bottom:28px}
+.controls-row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+.ctrl{display:flex;flex-direction:column;gap:4px;min-width:140px;flex:1}
+.ctrl label{font-size:12px;color:#666}
+.ctrl input[type=range]{width:100%;accent-color:#378add}
+.ctrl .val{font-size:13px;font-weight:500;color:#1a1a1a}
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:8px;font-size:12px;color:#666}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend-dot{width:10px;height:10px;border-radius:2px}
+.assumptions{font-size:11px;color:#999;margin-top:16px;line-height:1.6;border-top:0.5px solid #e5e5e5;padding-top:12px}
+@media(max-width:600px){
+  .snapshot-grid,.milestones-grid,.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .controls-row{flex-direction:column}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>FIRE Dashboard</h1>
+  <div class="page-sub">Financial Independence, Retire Early — interactive projection</div>
+
+  <div class="section-label">Current snapshot</div>
+  <div class="snapshot-grid">
+    <div class="snap-card">
+      <div class="snap-label">Portfolio (investable)</div>
+      <div class="snap-val" id="disp-portfolio">$3.33M</div>
+      <div class="snap-sub">investments + cash + equity</div>
+    </div>
+    <div class="snap-card">
+      <div class="snap-label">Annual spending</div>
+      <div class="snap-val" id="disp-spending">$200k</div>
+      <div class="snap-sub">current estimate</div>
+    </div>
+    <div class="snap-card">
+      <div class="snap-label">Annual investing</div>
+      <div class="snap-val" id="disp-contrib">$100k</div>
+      <div class="snap-sub">combined contributions</div>
+    </div>
+    <div class="snap-card">
+      <div class="snap-label">Current age</div>
+      <div class="snap-val">43</div>
+      <div class="snap-sub">target retire at 50</div>
+    </div>
+  </div>
+
+  <div class="section-label">Adjust assumptions</div>
+  <div class="controls-section">
+    <div class="controls-row">
+      <div class="ctrl">
+        <label>Portfolio ($k)</label>
+        <input type="range" id="sl-portfolio" min="500" max="10000" step="50" value="3328">
+        <div class="val" id="out-portfolio">$3,328k</div>
+      </div>
+      <div class="ctrl">
+        <label>Annual spending ($k)</label>
+        <input type="range" id="sl-spending" min="50" max="500" step="5" value="200">
+        <div class="val" id="out-spending">$200k</div>
+      </div>
+      <div class="ctrl">
+        <label>Annual contributions ($k)</label>
+        <input type="range" id="sl-contrib" min="0" max="500" step="5" value="100">
+        <div class="val" id="out-contrib">$100k</div>
+      </div>
+      <div class="ctrl">
+        <label>Return rate (%)</label>
+        <input type="range" id="sl-return" min="3" max="12" step="0.5" value="7">
+        <div class="val" id="out-return">7.0%</div>
+      </div>
+      <div class="ctrl">
+        <label>Inflation (%)</label>
+        <input type="range" id="sl-inflation" min="1" max="5" step="0.5" value="2">
+        <div class="val" id="out-inflation">2.0%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">FIRE milestones</div>
+  <div class="milestones-grid">
+    <div class="m-card">
+      <div class="m-badge badge-coast">Coast FIRE · 50</div>
+      <div class="m-title">Stop investing, retire at 50</div>
+      <div class="m-achieved" id="coast50-status">Already there ✓</div>
+      <div class="m-meta" id="coast50-meta">Age 43 · 2026</div>
+      <div class="m-desc" id="coast50-desc">Portfolio grows to FIRE number by 50 without contributions.</div>
+    </div>
+    <div class="m-card">
+      <div class="m-badge badge-coast">Coast FIRE · 65</div>
+      <div class="m-title">Stop investing, retire at 65</div>
+      <div class="m-achieved" id="coast65-status">Already there ✓</div>
+      <div class="m-meta" id="coast65-meta">Age 43 · 2026</div>
+      <div class="m-desc" id="coast65-desc">Portfolio grows to FIRE number by 65 without any new contributions.</div>
+    </div>
+    <div class="m-card">
+      <div class="m-badge badge-barista">Barista FIRE</div>
+      <div class="m-title">Part-time work only</div>
+      <div class="m-year barista" id="barista-year">~2026</div>
+      <div class="m-meta" id="barista-meta">Age 43 · already there</div>
+      <div class="m-desc" id="barista-desc">Portfolio hits 50% of FIRE number. Part-time covers the rest.</div>
+    </div>
+    <div class="m-card">
+      <div class="m-badge" style="background:#eeedfe;color:#534ab7">Full FIRE</div>
+      <div class="m-title">Never work again</div>
+      <div class="m-year full" id="full-year">~2028</div>
+      <div class="m-meta" id="full-meta">Age 45 · 2 years away</div>
+      <div class="m-desc" id="full-desc">Portfolio exceeds inflation-adjusted FIRE number. Full financial independence.</div>
+    </div>
+  </div>
+
+  <div class="fire-details">
+    <div class="detail-badge">Full FIRE details</div>
+    <div class="detail-grid">
+      <div>
+        <div class="detail-label">Target year</div>
+        <div class="detail-val" id="det-year">2028</div>
+        <div class="detail-sub" id="det-age">Age ~45 · 2 years away</div>
+      </div>
+      <div>
+        <div class="detail-label">FIRE number (inflation-adjusted)</div>
+        <div class="detail-val" id="det-fire-num">~$5.21M</div>
+        <div class="detail-sub" id="det-fire-calc">$200k × 25, grown at 2%/yr</div>
+      </div>
+      <div>
+        <div class="detail-label">Projected portfolio at FIRE</div>
+        <div class="detail-val" id="det-proj">~$5.4M</div>
+        <div class="detail-sub" id="det-proj-sub">$3.33M today + $100k/yr at 7%</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Portfolio growth projection</div>
+  <div class="legend">
+    <span><span class="legend-dot" style="background:#378add"></span>Portfolio value</span>
+    <span><span class="legend-dot" style="background:#888780"></span>FIRE number (inflation-adjusted)</span>
+    <span><span class="legend-dot" style="background:#1d9e75"></span>Barista FIRE (50% of FIRE number)</span>
+  </div>
+  <div style="position:relative;width:100%;height:320px">
+    <canvas id="growthChart"></canvas>
+  </div>
+
+  <div class="assumptions" id="assumptions-text">
+    <strong>Spending:</strong> $200k/yr, growing 2%/yr · <strong>Contributions:</strong> $100k/yr · <strong>Return:</strong> 7% nominal · <strong>Starting portfolio:</strong> $3.33M · <strong>FIRE number:</strong> 25× inflation-adjusted spending (4% rule) · Projections are estimates, not guarantees.
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const CURRENT_YEAR = 2026;
+const CURRENT_AGE = 43;
+
+let portfolio = 3328000;
+let spending = 200000;
+let contrib = 100000;
+let retRate = 0.07;
+let inflRate = 0.02;
+
+let growthChart;
+
+function fmt(v) {
+  if (v >= 1e6) return '$' + (v/1e6).toFixed(2) + 'M';
+  if (v >= 1e3) return '$' + Math.round(v/1e3) + 'k';
+  return '$' + Math.round(v);
+}
+function fmtShort(v) {
+  if (v >= 1e6) return '$' + (v/1e6).toFixed(1) + 'M';
+  return '$' + Math.round(v/1e3) + 'k';
+}
+function calcFireNumber(yrs) { return spending * 25 * Math.pow(1 + inflRate, yrs); }
+function projPortfolio(yrs) {
+  let p = portfolio;
+  for (let i = 0; i < yrs; i++) p = p * (1 + retRate) + contrib;
+  return p;
+}
+function findFireYear() {
+  for (let y = 0; y <= 40; y++) {
+    const proj = projPortfolio(y);
+    const fireNum = calcFireNumber(y);
+    if (proj >= fireNum) return { year: CURRENT_YEAR + y, age: CURRENT_AGE + y, yrs: y, proj, fireNum };
+  }
+  return null;
+}
+function findBaristaYear() {
+  for (let y = 0; y <= 40; y++) {
+    if (projPortfolio(y) >= calcFireNumber(y) * 0.5)
+      return { year: CURRENT_YEAR + y, age: CURRENT_AGE + y, yrs: y };
+  }
+  return null;
+}
+function coastFireMet(retireAge) {
+  const yrs = retireAge - CURRENT_AGE;
+  const fireAtRetire = calcFireNumber(yrs);
+  const coastNeeded = fireAtRetire / Math.pow(1 + retRate, yrs);
+  return portfolio >= coastNeeded;
+}
+
+function update() {
+  document.getElementById('disp-portfolio').textContent = fmtShort(portfolio);
+  document.getElementById('disp-spending').textContent = fmtShort(spending);
+  document.getElementById('disp-contrib').textContent = fmtShort(contrib);
+
+  const fire = findFireYear();
+  const barista = findBaristaYear();
+  const coast50 = coastFireMet(50);
+  const coast65 = coastFireMet(65);
+
+  document.getElementById('coast50-status').textContent = coast50 ? 'Already there ✓' : 'Not yet';
+  document.getElementById('coast50-status').style.color = coast50 ? '#1d9e75' : '#ba7517';
+  document.getElementById('coast50-meta').textContent = coast50 ? 'Age 43 · 2026' : 'Keep contributing';
+  document.getElementById('coast50-desc').textContent = coast50
+    ? 'Your portfolio will grow to your FIRE number by age 50 without new contributions.'
+    : 'Need more portfolio to coast to retirement at 50.';
+
+  document.getElementById('coast65-status').textContent = coast65 ? 'Already there ✓' : 'Not yet';
+  document.getElementById('coast65-status').style.color = coast65 ? '#1d9e75' : '#ba7517';
+  document.getElementById('coast65-meta').textContent = coast65 ? 'Age 43 · 2026' : 'Keep contributing';
+
+  if (barista) {
+    document.getElementById('barista-year').textContent = barista.yrs === 0 ? 'Already there ✓' : '~' + barista.year;
+    document.getElementById('barista-year').style.color = barista.yrs === 0 ? '#1d9e75' : '#ba7517';
+    document.getElementById('barista-meta').textContent = barista.yrs === 0 ? 'Age 43 · already there' : 'Age ~' + barista.age + ' · ' + barista.yrs + ' years away';
+  }
+
+  if (fire) {
+    document.getElementById('full-year').textContent = fire.yrs === 0 ? 'Already there ✓' : '~' + fire.year;
+    document.getElementById('full-year').style.color = fire.yrs === 0 ? '#1d9e75' : '#534ab7';
+    document.getElementById('full-meta').textContent = fire.yrs === 0 ? 'Age 43 · already there' : 'Age ~' + fire.age + ' · ' + fire.yrs + ' years away';
+    document.getElementById('full-desc').textContent = 'Portfolio ' + fmt(fire.proj) + ' exceeds inflation-adjusted FIRE number of ' + fmt(fire.fireNum) + '. Full financial independence.';
+    document.getElementById('det-year').textContent = fire.yrs === 0 ? CURRENT_YEAR : fire.year;
+    document.getElementById('det-age').textContent = fire.yrs === 0 ? 'Age 43 · already there' : 'Age ~' + fire.age + ' · ' + fire.yrs + ' years away';
+    document.getElementById('det-fire-num').textContent = '~' + fmt(fire.fireNum);
+    document.getElementById('det-fire-calc').textContent = fmtShort(spending) + ' × 25, grown at ' + (inflRate*100).toFixed(0) + '%/yr';
+    document.getElementById('det-proj').textContent = '~' + fmt(fire.proj);
+    document.getElementById('det-proj-sub').textContent = fmtShort(portfolio) + ' today + ' + fmtShort(contrib) + '/yr at ' + (retRate*100).toFixed(0) + '%';
+  }
+
+  document.getElementById('assumptions-text').innerHTML =
+    '<strong>Spending:</strong> ' + fmtShort(spending) + '/yr, growing ' + (inflRate*100).toFixed(0) + '%/yr · <strong>Contributions:</strong> ' + fmtShort(contrib) + '/yr · <strong>Return:</strong> ' + (retRate*100).toFixed(1) + '% nominal · <strong>Starting portfolio:</strong> ' + fmtShort(portfolio) + ' · <strong>FIRE number:</strong> 25× inflation-adjusted spending (4% rule) · Projections are estimates, not guarantees.';
+
+  updateChart();
+}
+
+function updateChart() {
+  const years = [], portVals = [], fireVals = [], baristaLine = [];
+  for (let y = 0; y <= 30; y++) {
+    years.push(CURRENT_YEAR + y);
+    portVals.push(Math.round(projPortfolio(y)));
+    fireVals.push(Math.round(calcFireNumber(y)));
+    baristaLine.push(Math.round(calcFireNumber(y) * 0.5));
+  }
+  if (growthChart) {
+    growthChart.data.labels = years;
+    growthChart.data.datasets[0].data = portVals;
+    growthChart.data.datasets[1].data = fireVals;
+    growthChart.data.datasets[2].data = baristaLine;
+    growthChart.update();
+  } else {
+    growthChart = new Chart(document.getElementById('growthChart'), {
+      type: 'line',
+      data: {
+        labels: years,
+        datasets: [
+          { label: 'Portfolio', data: portVals, borderColor: '#378add', backgroundColor: 'rgba(55,138,221,0.08)', tension: 0.3, pointRadius: 3, pointBackgroundColor: '#378add', fill: true },
+          { label: 'FIRE number', data: fireVals, borderColor: '#888780', borderDash: [6,4], tension: 0.3, pointRadius: 0, fill: false },
+          { label: 'Barista FIRE', data: baristaLine, borderColor: '#1d9e75', borderDash: [3,3], tension: 0.3, pointRadius: 0, fill: false }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + fmt(ctx.raw) } } },
+        scales: {
+          x: { ticks: { autoSkip: true, maxTicksLimit: 8, color: '#888' }, grid: { color: 'rgba(128,128,128,0.1)' } },
+          y: { ticks: { callback: v => fmtShort(v), color: '#888' }, grid: { color: 'rgba(128,128,128,0.1)' } }
+        }
+      }
+    });
+  }
+}
+
+document.getElementById('sl-portfolio').addEventListener('input', e => {
+  portfolio = e.target.value * 1000;
+  document.getElementById('out-portfolio').textContent = '$' + Number(e.target.value).toLocaleString() + 'k';
+  update();
+});
+document.getElementById('sl-spending').addEventListener('input', e => {
+  spending = e.target.value * 1000;
+  document.getElementById('out-spending').textContent = '$' + e.target.value + 'k';
+  update();
+});
+document.getElementById('sl-contrib').addEventListener('input', e => {
+  contrib = e.target.value * 1000;
+  document.getElementById('out-contrib').textContent = '$' + e.target.value + 'k';
+  update();
+});
+document.getElementById('sl-return').addEventListener('input', e => {
+  retRate = e.target.value / 100;
+  document.getElementById('out-return').textContent = parseFloat(e.target.value).toFixed(1) + '%';
+  update();
+});
+document.getElementById('sl-inflation').addEventListener('input', e => {
+  inflRate = e.target.value / 100;
+  document.getElementById('out-inflation').textContent = parseFloat(e.target.value).toFixed(1) + '%';
+  update();
+});
+
+update();
+</script>
+</body>
+</html>
