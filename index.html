@@ -74,8 +74,8 @@ h1{font-size:18px;font-weight:500;margin-bottom:4px;color:#1a1a1a}
     </div>
     <div class="snap-card">
       <div class="snap-label">Current age</div>
-      <div class="snap-val">43</div>
-      <div class="snap-sub">target retire at 50</div>
+      <div class="snap-val" id="disp-age">43</div>
+      <div class="snap-sub" id="disp-retire-sub">target retire at 50</div>
     </div>
   </div>
 
@@ -98,6 +98,16 @@ h1{font-size:18px;font-weight:500;margin-bottom:4px;color:#1a1a1a}
         <div class="val" id="out-contrib">$100k</div>
       </div>
       <div class="ctrl">
+        <label>Current age</label>
+        <input type="range" id="sl-age" min="20" max="70" step="1" value="43">
+        <div class="val" id="out-age">43</div>
+      </div>
+      <div class="ctrl">
+        <label>Target retirement age</label>
+        <input type="range" id="sl-retire" min="30" max="80" step="1" value="50">
+        <div class="val" id="out-retire">50</div>
+      </div>
+      <div class="ctrl">
         <label>Return rate (%)</label>
         <input type="range" id="sl-return" min="3" max="12" step="0.5" value="7">
         <div class="val" id="out-return">7.0%</div>
@@ -113,8 +123,8 @@ h1{font-size:18px;font-weight:500;margin-bottom:4px;color:#1a1a1a}
   <div class="section-label">FIRE milestones</div>
   <div class="milestones-grid">
     <div class="m-card">
-      <div class="m-badge badge-coast">Coast FIRE · 50</div>
-      <div class="m-title">Stop investing, retire at 50</div>
+      <div class="m-badge badge-coast" id="coast50-badge">Coast FIRE · 50</div>
+      <div class="m-title" id="coast50-title">Stop investing, retire at 50</div>
       <div class="m-achieved" id="coast50-status">Already there ✓</div>
       <div class="m-meta" id="coast50-meta">Age 43 · 2026</div>
       <div class="m-desc" id="coast50-desc">Portfolio grows to FIRE number by 50 without contributions.</div>
@@ -181,13 +191,14 @@ h1{font-size:18px;font-weight:500;margin-bottom:4px;color:#1a1a1a}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <script>
 const CURRENT_YEAR = 2026;
-const CURRENT_AGE = 43;
 
 let portfolio = 3328000;
 let spending = 200000;
 let contrib = 100000;
 let retRate = 0.07;
 let inflRate = 0.02;
+let currentAge = 43;
+let retireAge = 50;
 
 let growthChart;
 
@@ -207,22 +218,23 @@ function projPortfolio(yrs) {
   return p;
 }
 function findFireYear() {
-  for (let y = 0; y <= 40; y++) {
+  for (let y = 0; y <= 50; y++) {
     const proj = projPortfolio(y);
     const fireNum = calcFireNumber(y);
-    if (proj >= fireNum) return { year: CURRENT_YEAR + y, age: CURRENT_AGE + y, yrs: y, proj, fireNum };
+    if (proj >= fireNum) return { year: CURRENT_YEAR + y, age: currentAge + y, yrs: y, proj, fireNum };
   }
   return null;
 }
 function findBaristaYear() {
-  for (let y = 0; y <= 40; y++) {
+  for (let y = 0; y <= 50; y++) {
     if (projPortfolio(y) >= calcFireNumber(y) * 0.5)
-      return { year: CURRENT_YEAR + y, age: CURRENT_AGE + y, yrs: y };
+      return { year: CURRENT_YEAR + y, age: currentAge + y, yrs: y };
   }
   return null;
 }
-function coastFireMet(retireAge) {
-  const yrs = retireAge - CURRENT_AGE;
+function coastFireMet(targetAge) {
+  const yrs = targetAge - currentAge;
+  if (yrs <= 0) return true;
   const fireAtRetire = calcFireNumber(yrs);
   const coastNeeded = fireAtRetire / Math.pow(1 + retRate, yrs);
   return portfolio >= coastNeeded;
@@ -232,36 +244,40 @@ function update() {
   document.getElementById('disp-portfolio').textContent = fmtShort(portfolio);
   document.getElementById('disp-spending').textContent = fmtShort(spending);
   document.getElementById('disp-contrib').textContent = fmtShort(contrib);
+  document.getElementById('disp-age').textContent = currentAge;
+  document.getElementById('disp-retire-sub').textContent = 'target retire at ' + retireAge;
 
+  document.getElementById('coast50-badge').textContent = 'Coast FIRE · ' + retireAge;
+  document.getElementById('coast50-title').textContent = 'Stop investing, retire at ' + retireAge;
   const fire = findFireYear();
   const barista = findBaristaYear();
-  const coast50 = coastFireMet(50);
+  const coast50 = coastFireMet(retireAge);
   const coast65 = coastFireMet(65);
 
   document.getElementById('coast50-status').textContent = coast50 ? 'Already there ✓' : 'Not yet';
   document.getElementById('coast50-status').style.color = coast50 ? '#1d9e75' : '#ba7517';
-  document.getElementById('coast50-meta').textContent = coast50 ? 'Age 43 · 2026' : 'Keep contributing';
+  document.getElementById('coast50-meta').textContent = coast50 ? 'Age ' + currentAge + ' · ' + CURRENT_YEAR : 'Keep contributing';
   document.getElementById('coast50-desc').textContent = coast50
-    ? 'Your portfolio will grow to your FIRE number by age 50 without new contributions.'
-    : 'Need more portfolio to coast to retirement at 50.';
+    ? 'Your portfolio will grow to your FIRE number by age ' + retireAge + ' without new contributions.'
+    : 'Need more portfolio to coast to retirement at ' + retireAge + '.';
 
   document.getElementById('coast65-status').textContent = coast65 ? 'Already there ✓' : 'Not yet';
   document.getElementById('coast65-status').style.color = coast65 ? '#1d9e75' : '#ba7517';
-  document.getElementById('coast65-meta').textContent = coast65 ? 'Age 43 · 2026' : 'Keep contributing';
+  document.getElementById('coast65-meta').textContent = coast65 ? 'Age ' + currentAge + ' · ' + CURRENT_YEAR : 'Keep contributing';
 
   if (barista) {
     document.getElementById('barista-year').textContent = barista.yrs === 0 ? 'Already there ✓' : '~' + barista.year;
     document.getElementById('barista-year').style.color = barista.yrs === 0 ? '#1d9e75' : '#ba7517';
-    document.getElementById('barista-meta').textContent = barista.yrs === 0 ? 'Age 43 · already there' : 'Age ~' + barista.age + ' · ' + barista.yrs + ' years away';
+    document.getElementById('barista-meta').textContent = barista.yrs === 0 ? 'Age ' + currentAge + ' · already there' : 'Age ~' + barista.age + ' · ' + barista.yrs + ' years away';
   }
 
   if (fire) {
     document.getElementById('full-year').textContent = fire.yrs === 0 ? 'Already there ✓' : '~' + fire.year;
     document.getElementById('full-year').style.color = fire.yrs === 0 ? '#1d9e75' : '#534ab7';
-    document.getElementById('full-meta').textContent = fire.yrs === 0 ? 'Age 43 · already there' : 'Age ~' + fire.age + ' · ' + fire.yrs + ' years away';
+    document.getElementById('full-meta').textContent = fire.yrs === 0 ? 'Age ' + currentAge + ' · already there' : 'Age ~' + fire.age + ' · ' + fire.yrs + ' years away';
     document.getElementById('full-desc').textContent = 'Portfolio ' + fmt(fire.proj) + ' exceeds inflation-adjusted FIRE number of ' + fmt(fire.fireNum) + '. Full financial independence.';
     document.getElementById('det-year').textContent = fire.yrs === 0 ? CURRENT_YEAR : fire.year;
-    document.getElementById('det-age').textContent = fire.yrs === 0 ? 'Age 43 · already there' : 'Age ~' + fire.age + ' · ' + fire.yrs + ' years away';
+    document.getElementById('det-age').textContent = fire.yrs === 0 ? 'Age ' + currentAge + ' · already there' : 'Age ~' + fire.age + ' · ' + fire.yrs + ' years away';
     document.getElementById('det-fire-num').textContent = '~' + fmt(fire.fireNum);
     document.getElementById('det-fire-calc').textContent = fmtShort(spending) + ' × 25, grown at ' + (inflRate*100).toFixed(0) + '%/yr';
     document.getElementById('det-proj').textContent = '~' + fmt(fire.proj);
@@ -324,6 +340,16 @@ document.getElementById('sl-spending').addEventListener('input', e => {
 document.getElementById('sl-contrib').addEventListener('input', e => {
   contrib = e.target.value * 1000;
   document.getElementById('out-contrib').textContent = '$' + e.target.value + 'k';
+  update();
+});
+document.getElementById('sl-age').addEventListener('input', e => {
+  currentAge = parseInt(e.target.value);
+  document.getElementById('out-age').textContent = currentAge;
+  update();
+});
+document.getElementById('sl-retire').addEventListener('input', e => {
+  retireAge = parseInt(e.target.value);
+  document.getElementById('out-retire').textContent = retireAge;
   update();
 });
 document.getElementById('sl-return').addEventListener('input', e => {
